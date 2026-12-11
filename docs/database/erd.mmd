@@ -1,0 +1,295 @@
+erDiagram
+    AspNetRoles ||--o{ AspNetUserRoles : "assigned"
+    AspNetUsers ||--|| AspNetUserRoles : "has single role"
+    AspNetUsers ||--o| StudentProfiles : "profile"
+    AspNetUsers ||--o{ RefreshTokens : "owns"
+    AspNetUsers ||--o{ AuditLogs : "actors"
+    AspNetUsers ||--o{ Notifications : "receives"
+    AspNetUsers ||--o{ Materials : "uploads"
+    AspNetUsers ||--o{ Questions : "creates"
+    AspNetUsers ||--o{ Quizzes : "creates"
+    AspNetUsers ||--o{ Exercises : "creates"
+    AspNetUsers ||--o{ SubmissionReviews : "reviews"
+    AspNetUsers ||--o{ AdEvents : "triggers"
+    AspNetUsers ||--o{ CourseInstructors : "teaches"
+
+    Tracks ||--o{ Courses : "contains"
+    Tracks ||--o{ StudentTracks : "has"
+    StudentProfiles ||--o{ StudentTracks : "joins"
+
+    Courses ||--o{ CourseInstructors : "assigned to"
+    Courses ||--o{ Chapters : "contains"
+    Courses ||--o{ Materials : "contains"
+    Chapters ||--o{ Materials : "optional chapter"
+    Courses ||--o{ Enrollments : "enrolls"
+    StudentProfiles ||--o{ Enrollments : "enrolled in"
+
+    Materials ||--o{ MaterialTags : "tagged"
+    Tags ||--o{ MaterialTags : "applied to"
+    Materials ||--o{ StudentMaterials : "tracked by"
+    StudentProfiles ||--o{ StudentMaterials : "bookmarks/completes"
+
+    Courses ||--o{ Questions : "owns"
+    Chapters ||--o{ Questions : "optional chapter"
+    Questions ||--o{ Choices : "has 3-5"
+    Courses ||--o{ Quizzes : "owns"
+    Quizzes ||--o{ QuizQuestions : "includes"
+    Questions ||--o{ QuizQuestions : "reused in"
+
+    StudentProfiles ||--o{ Attempts : "takes"
+    Quizzes ||--o{ Attempts : "attempted via"
+    Attempts ||--o{ AttemptAnswers : "records"
+    Questions ||--o{ AttemptAnswers : "answered"
+    Choices ||--o{ AttemptAnswers : "selected"
+
+    Courses ||--o{ Exercises : "contains"
+    Exercises ||--o{ Submissions : "receives"
+    Courses ||--o{ Submissions : "associated with"
+    StudentProfiles ||--o{ Submissions : "submits"
+    Submissions ||--o{ SubmissionReviews : "evaluated by"
+
+    Plans ||--o{ Subscriptions : "defines"
+    StudentProfiles ||--o{ Subscriptions : "subscribes"
+    Subscriptions ||--o{ Payments : "billed via"
+
+    Tracks ||--o{ AdCampaigns : "targets"
+    AdCampaigns ||--o{ AdEvents : "generates"
+
+    AspNetUsers {
+        uniqueidentifier Id PK
+        nvarchar FirstName
+        nvarchar LastName
+        nvarchar Email UK
+        nvarchar PhoneNumber
+        nvarchar PhotoPath
+        nvarchar Status
+        nvarchar CollegeDetails
+        datetime2 CreatedAtUtc
+    }
+
+    AspNetRoles {
+        uniqueidentifier Id PK
+        nvarchar Name UK
+    }
+
+    StudentProfiles {
+        uniqueidentifier StudentId PK,FK
+        tinyint AcademicYear
+        tinyint Semester
+        nvarchar CollegeDetails
+        int CurrentStreakDays
+        date LastLearningDateUtc
+    }
+
+    Tracks {
+        uniqueidentifier Id PK
+        nvarchar Name UK
+        nvarchar Description
+        nvarchar CategoryLabel
+    }
+
+    Courses {
+        uniqueidentifier Id PK
+        uniqueidentifier TrackId FK
+        nvarchar Code UK
+        nvarchar Title
+        nvarchar Description
+        decimal CreditHours
+        int EstimatedMinutes
+        tinyint AcademicYear
+        tinyint Semester
+    }
+
+    Chapters {
+        uniqueidentifier Id PK
+        uniqueidentifier CourseId FK
+        int Number
+        nvarchar Title
+    }
+
+    Enrollments {
+        uniqueidentifier Id PK
+        uniqueidentifier StudentId FK
+        uniqueidentifier CourseId FK
+        datetime2 EnrollmentDateUtc
+        bit IsActive
+    }
+
+    Materials {
+        uniqueidentifier Id PK
+        uniqueidentifier CourseId FK
+        uniqueidentifier ChapterId FK
+        uniqueidentifier UploadedByUserId FK
+        nvarchar Title
+        nvarchar Type
+        nvarchar AccessLevel
+        nvarchar StoragePathOrUrl
+        nvarchar Status
+        int ViewCount
+        int DownloadCount
+    }
+
+    Tags {
+        uniqueidentifier Id PK
+        nvarchar Name UK
+    }
+
+    StudentMaterials {
+        uniqueidentifier StudentId PK,FK
+        uniqueidentifier MaterialId PK,FK
+        bit IsBookmarked
+        bit IsCompleted
+        datetime2 CompletedAtUtc
+    }
+
+    Questions {
+        uniqueidentifier Id PK
+        uniqueidentifier CourseId FK
+        uniqueidentifier ChapterId FK
+        uniqueidentifier CreatedByUserId FK
+        nvarchar Text
+        nvarchar Difficulty
+        nvarchar Explanation
+        nvarchar Status
+    }
+
+    Choices {
+        uniqueidentifier Id PK
+        uniqueidentifier QuestionId FK
+        nvarchar Text
+        bit IsCorrect
+        int DisplayOrder
+    }
+
+    Quizzes {
+        uniqueidentifier Id PK
+        uniqueidentifier CourseId FK
+        uniqueidentifier CreatedByUserId FK
+        nvarchar Title
+        nvarchar Kind
+        nvarchar Difficulty
+        int TimeLimitMinutes
+        bit IsPublished
+        datetime2 PublishDateUtc
+    }
+
+    QuizQuestions {
+        uniqueidentifier QuizId PK,FK
+        uniqueidentifier QuestionId PK,FK
+        int Order
+    }
+
+    Attempts {
+        uniqueidentifier Id PK
+        uniqueidentifier StudentId FK
+        uniqueidentifier QuizId FK
+        datetime2 StartTimeUtc
+        datetime2 ExpiresAtUtc
+        datetime2 SubmitTimeUtc
+        decimal Score
+        nvarchar Status
+    }
+
+    AttemptAnswers {
+        uniqueidentifier Id PK
+        uniqueidentifier AttemptId FK
+        uniqueidentifier QuestionId FK
+        uniqueidentifier SelectedChoiceId FK
+        bit IsCorrect
+    }
+
+    Exercises {
+        uniqueidentifier Id PK
+        uniqueidentifier CourseId FK
+        uniqueidentifier CreatedByUserId FK
+        nvarchar Title
+        nvarchar Description
+        nvarchar Requirements
+        nvarchar DefaultLanguage
+    }
+
+    Submissions {
+        uniqueidentifier Id PK
+        uniqueidentifier StudentId FK
+        uniqueidentifier CourseId FK
+        uniqueidentifier ExerciseId FK
+        nvarchar ExerciseTitle
+        nvarchar Language
+        nvarchar SourceCode
+        nvarchar FilePath
+        nvarchar Notes
+        nvarchar Status
+        int AttemptNumber
+        datetime2 SubmittedAtUtc
+    }
+
+    SubmissionReviews {
+        uniqueidentifier Id PK
+        uniqueidentifier SubmissionId FK
+        uniqueidentifier InstructorId FK
+        decimal Score
+        nvarchar Comments
+        nvarchar ResultStatus
+        datetime2 ReviewDateUtc
+    }
+
+    Notifications {
+        uniqueidentifier Id PK
+        uniqueidentifier UserId FK
+        nvarchar Type
+        nvarchar Title
+        nvarchar Body
+        bit IsRead
+        datetime2 CreatedAtUtc
+    }
+
+    Plans {
+        uniqueidentifier Id PK
+        nvarchar Name UK
+        nvarchar Tier
+        decimal PriceInEgp
+        int DailyPracticeAttempts
+        bit IsUnlimitedPractice
+        int DurationDays
+        bit IsActive
+    }
+
+    Subscriptions {
+        uniqueidentifier Id PK
+        uniqueidentifier StudentId FK
+        uniqueidentifier PlanId FK
+        datetime2 StartDateUtc
+        datetime2 EndDateUtc
+        nvarchar Status
+        bit CancelAtPeriodEnd
+    }
+
+    Payments {
+        uniqueidentifier Id PK
+        uniqueidentifier SubscriptionId FK
+        nvarchar Provider
+        nvarchar ProviderTransactionRef
+        decimal Amount
+        nvarchar Currency
+        nvarchar Status
+        nvarchar ReceiptNumber
+        datetime2 PaidDateUtc
+    }
+
+    AdCampaigns {
+        uniqueidentifier Id PK
+        uniqueidentifier TrackId FK
+        nvarchar Title
+        nvarchar Description
+        nvarchar Status
+        datetime2 StartDateUtc
+        datetime2 EndDateUtc
+    }
+
+    AdEvents {
+        uniqueidentifier Id PK
+        uniqueidentifier AdCampaignId FK
+        uniqueidentifier UserId FK
+        nvarchar EventType
+        datetime2 OccurredAtUtc
+    }

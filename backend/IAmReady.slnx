@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="IAmReady.API/IAmReady.API.csproj" />
+  <Project Path="IAmReady.Application/IAmReady.Application.csproj" />
+  <Project Path="IAmReady.Domain/IAmReady.Domain.csproj" />
+  <Project Path="IAmReady.Infrastructure/IAmReady.Infrastructure.csproj" />
+  <Project Path="IAmReady.Tests/IAmReady.Tests.csproj" />
+</Solution>

@@ -1,0 +1,44 @@
+I AM READY - Development Seed Accounts (Local Development Only)
+================================================================
+
+Backend API Base URL: http://localhost:5050
+Frontend App URL:     http://localhost:5173
+
+1. Administrator
+   Email:    admin@iamready.local
+   Password: Admin#12345
+   Role:     Admin
+
+2. Instructor
+   Email:    instructor@iamready.local
+   Password: Instructor#12345
+   Role:     Instructor
+
+3. Student (Active Free Plan + Sample Curriculum Enrollment)
+   Email:    student@iamready.local
+   Password: Student#12345
+   Role:     Student
+
+Notes:
+- Accounts are seeded automatically by IAmReady.Infrastructure.Persistence.DatabaseSeeder
+  when IAmReady.API runs in ASPNETCORE_ENVIRONMENT=Development.
+- Public /register creates Student accounts only (privilege escalation prevented).
+- Subscription Plans seeded for development:
+  * Free Plan:    0.00 EGP (3 daily practice quiz attempts, configurable via CommercialSeed)
+  * Premium Plan: 250.00 EGP / 30 days (unlimited practice quiz attempts + Premium materials)
+- Payment Sandbox Simulator is enabled ONLY in Development (`appsettings.Development.json` sets
+  `Payment:SandboxEnabled = true`; `appsettings.json` sets `Payment:SandboxEnabled = false` for safety).
+  In the Subscription page, initiate an upgrade and click "Confirm Payment (Sandbox)"
+  to complete payment, activate Premium, and inspect/print the generated receipt.
+
+Safe Development Database Reset (LocalDB Only - Do Not Run in Production):
+1. Ensure LocalDB is running (`sqllocaldb info MSSQLLocalDB`).
+2. To re-apply forward migrations safely without deleting data:
+   dotnet ef database update --project backend/IAmReady.Infrastructure --startup-project backend/IAmReady.API
+3. Only if you intentionally want a clean disposable local LocalDB copy:
+   dotnet ef database drop --project backend/IAmReady.Infrastructure --startup-project backend/IAmReady.API --force
+   dotnet ef database update --project backend/IAmReady.Infrastructure --startup-project backend/IAmReady.API
+   Then start the API in Development (`ASPNETCORE_ENVIRONMENT=Development`) to re-seed demo accounts.
+4. No production secrets are stored in git. In Development, `Jwt:SigningKey` is stored in
+   ASP.NET Core User Secrets (`dotnet user-secrets set "Jwt:SigningKey" "..." --project backend/IAmReady.API`)
+   or `appsettings.Development.json`.

@@ -1,0 +1,35 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.trx
+/storage/
+/backend/IAmReady.API/storage/
+/backend/IAmReady.Tests/bin/
+frontend/iamready-web/tsconfig.tsbuildinfo
+
+# Node / Vite
+node_modules/
+dist/
+.vite/
+coverage/
+
+# Environment & Secrets
+.env
+.env.local
+appsettings.Local.json
+
+# Superpowers / Scratch
+.superpowers/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# E2E generated outputs
+tests/e2e/screenshots/
+tests/e2e/logs/
